@@ -1,8 +1,8 @@
 diff --git a/packages/desktop-client/src/components/FatalError.tsx b/packages/desktop-client/src/components/FatalError.tsx
-index 5d741a4..b9d7d6e 100644
+index 8b5f737..dd21ab3 100644
 --- a/packages/desktop-client/src/components/FatalError.tsx
 +++ b/packages/desktop-client/src/components/FatalError.tsx
-@@ -54,19 +54,12 @@ function RenderSimple({ error }: RenderSimpleProps) {
+@@ -67,19 +67,12 @@ function RenderSimple({ error }: RenderSimpleProps) {
      msg = (
        <Text>
          <Trans>
@@ -28,24 +28,20 @@ index 5d741a4..b9d7d6e 100644
        </Text>
      );
    } else if ('BackendInitFailure' in error && error.BackendInitFailure) {
-@@ -207,11 +200,19 @@ export function FatalError({ error: rawError }: FatalErrorProps) {
-         : new Error(String(rawError));
-   const showSimpleRender = 'type' in error && error.type === 'app-init-failure';
+@@ -354,12 +347,16 @@ export function FatalError({ error: rawError }: FatalErrorProps) {
+   const documentDirCode =
+     'code' in error && typeof error.code === 'string' ? error.code : undefined;
    const isLazyLoadError = error instanceof LazyLoadFailedError;
 +  const isSharedArrayBufferMissing =
 +    'SharedArrayBufferMissing' in error && error.SharedArrayBufferMissing;
  
+   let title = t('Fatal Error');
+   if (isLazyLoadError) {
+     title = t('Loading Error');
+   } else if (isDocumentDirError) {
+     title = t('Data folder unavailable');
++  } else if (isSharedArrayBufferMissing) {
++    title = t('Open in your browser');
+   }
+ 
    return (
-     <Modal name={lastModal?.name ?? 'fatal-error'} isDismissable={false}>
-       <ModalHeader
--        title={isLazyLoadError ? t('Loading Error') : t('Fatal Error')}
-+        title={
-+          isLazyLoadError
-+            ? t('Loading Error')
-+            : isSharedArrayBufferMissing
-+              ? t('Open in your browser')
-+              : t('Fatal Error')
-+        }
-       />
-       <View
-         style={{

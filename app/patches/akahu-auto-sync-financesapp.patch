@@ -1,8 +1,8 @@
 diff --git a/packages/desktop-client/src/components/FinancesApp.tsx b/packages/desktop-client/src/components/FinancesApp.tsx
-index fea3a40..7b94e7b 100644
+index befb79d..ceba32a 100644
 --- a/packages/desktop-client/src/components/FinancesApp.tsx
 +++ b/packages/desktop-client/src/components/FinancesApp.tsx
-@@ -9,18 +9,17 @@ import { theme } from '@actual-app/components/theme';
+@@ -9,20 +9,19 @@ import { theme } from '@actual-app/components/theme';
  import { View } from '@actual-app/components/view';
  import * as undo from '@actual-app/core/platform/client/undo';
  
@@ -10,11 +10,13 @@ index fea3a40..7b94e7b 100644
 +import { sync } from '#app/appSlice';
  import { ProtectedRoute } from '#auth/ProtectedRoute';
  import { Permissions } from '#auth/types';
++import { useAkahuAutoSync } from '#hooks/useAkahuAutoSync';
+ import { useAutomaticBankSync } from '#hooks/useAutomaticBankSync';
 -import { useGlobalPref } from '#hooks/useGlobalPref';
 -import { useLocalPref } from '#hooks/useLocalPref';
-+import { useAkahuAutoSync } from '#hooks/useAkahuAutoSync';
  import { useMetaThemeColor } from '#hooks/useMetaThemeColor';
  import { useNavigate } from '#hooks/useNavigate';
+ import { useNewsNotification } from '#hooks/useNewsNotification';
  import { ScrollProvider } from '#hooks/useScrollListener';
  import { addNotification } from '#notifications/notificationsSlice';
 -import { useDispatch, useSelector } from '#redux';
@@ -25,7 +27,7 @@ index fea3a40..7b94e7b 100644
  import { UserDirectoryPage } from './admin/UserDirectory/UserDirectoryPage';
  import { BankSyncStatus } from './BankSyncStatus';
  import { CommandBar } from './CommandBar';
-@@ -96,13 +95,8 @@ export function FinancesApp() {
+@@ -107,16 +106,10 @@ export function FinancesApp() {
    const dispatch = useDispatch();
    const { t } = useTranslation();
  
@@ -36,12 +38,15 @@ index fea3a40..7b94e7b 100644
 -  const [lastUsedVersion, setLastUsedVersion] = useLocalPref(
 -    'flags.updateNotificationShownForVersion',
 -  );
-+  // TRACKIE: auto-sync linked bank accounts on budget open (20h per-user gate).
-+  useAkahuAutoSync();
- 
+-
    const multiuserEnabled = useMultiuserEnabled();
  
-@@ -115,11 +109,19 @@ export function FinancesApp() {
++  // TRACKIE: auto-sync linked bank accounts on budget open (20h per-user gate).
++  useAkahuAutoSync();
+   useAutomaticBankSync();
+   useNewsNotification();
+ 
+@@ -129,11 +122,19 @@ export function FinancesApp() {
  
      async function run() {
        await global.Actual.waitForUpdateReadyForDownload(); // This will only resolve when an update is ready
@@ -62,7 +67,7 @@ index fea3a40..7b94e7b 100644
              message: t(
                'Click the button below to reload and apply the update.',
              ),
-@@ -141,56 +143,6 @@ export function FinancesApp() {
+@@ -155,56 +156,6 @@ export function FinancesApp() {
  
    useEffect(() => init(), []);
  
@@ -119,7 +124,7 @@ index fea3a40..7b94e7b 100644
    const scrollableRef = useRef<HTMLDivElement>(null);
  
    return (
-@@ -439,18 +391,9 @@ export function FinancesApp() {
+@@ -541,18 +492,9 @@ export function FinancesApp() {
                          }
                        />
                      )}
@@ -139,5 +144,5 @@ index fea3a40..7b94e7b 100644
 +                        feature, so the page is unreachable by URL as well as
 +                        unlinked from the menu (see the LoggedInUser patch). */}
                      {/* redirect all other traffic to the budget page */}
-                     <Route
-                       path="/*"
+                     <Route path="/*" element={<StartPageRedirect />} />
+                   </Routes>

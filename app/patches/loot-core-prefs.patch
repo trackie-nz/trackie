@@ -1,8 +1,8 @@
 diff --git a/packages/loot-core/src/server/preferences/app.ts b/packages/loot-core/src/server/preferences/app.ts
-index 8181814..fefa077 100644
+index 003e246..7a7a7a6 100644
 --- a/packages/loot-core/src/server/preferences/app.ts
 +++ b/packages/loot-core/src/server/preferences/app.ts
-@@ -15,6 +15,8 @@ import { undoable } from '#server/undo';
+@@ -16,6 +16,8 @@ import { undoable } from '#server/undo';
  import { stringToInteger } from '#shared/util';
  import type { GlobalPrefs, MetadataPrefs, SyncedPrefs } from '#types/prefs';
  
@@ -11,7 +11,7 @@ index 8181814..fefa077 100644
  export type PreferencesHandlers = {
    'preferences/save': typeof saveSyncedPrefs;
    'preferences/get': typeof getSyncedPrefs;
-@@ -173,20 +175,23 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
+@@ -197,22 +199,27 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
        theme === 'auto' ||
        theme === 'midnight'
          ? theme
@@ -36,6 +36,11 @@ index 8181814..fefa077 100644
 -        : notifyWhenUpdateIsAvailable, // default to true
 +        ? false
 +        : notifyWhenUpdateIsAvailable, // (Trackie overlay) default off - opt-in is removed from settings
+     lastSeenNewsDate: lastSeenNewsDate || undefined,
+-    showNewsFeed: showNewsFeed === undefined ? true : showNewsFeed, // default to true
++    // (Trackie overlay) default off: the feed is upstream's "What's new in
++    // Actual" releases and posts, fetched from GitHub. Still opt-in in settings.
++    showNewsFeed: showNewsFeed === undefined ? false : showNewsFeed,
    };
  }
  

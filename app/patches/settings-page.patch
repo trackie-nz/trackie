@@ -1,17 +1,8 @@
 diff --git a/packages/desktop-client/src/components/settings/index.tsx b/packages/desktop-client/src/components/settings/index.tsx
-index 134ec19..b90b8e3 100644
+index c12db86..52f0812 100644
 --- a/packages/desktop-client/src/components/settings/index.tsx
 +++ b/packages/desktop-client/src/components/settings/index.tsx
-@@ -16,7 +16,7 @@ import { css } from '@emotion/css';
- import { getLatestAppVersion } from '#app/appSlice';
- import { closeBudget } from '#budgetfiles/budgetfilesSlice';
- import { Link } from '#components/common/Link';
--import { Checkbox, FormField, FormLabel } from '#components/forms';
-+import { FormField, FormLabel } from '#components/forms';
- import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
- import { Page } from '#components/Page';
- import { useServerVersion } from '#components/ServerContext';
-@@ -26,7 +26,6 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
+@@ -27,7 +27,6 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
  import { loadPrefs, saveSyncedPrefs } from '#prefs/prefsSlice';
  import { useDispatch, useSelector } from '#redux';
  
@@ -19,10 +10,10 @@ index 134ec19..b90b8e3 100644
  import { Backups } from './Backups';
  import { BudgetTypeSettings } from './BudgetTypeSettings';
  import { CurrencySettings } from './Currency';
-@@ -43,17 +42,19 @@ import { AdvancedToggle, Setting } from './UI';
- function About() {
+@@ -51,10 +50,12 @@ function About() {
    const version = useServerVersion();
    const versionInfo = useSelector(state => state.app.versionInfo);
+   const dispatch = useDispatch();
 -  const [notifyWhenUpdateIsAvailable, setNotifyWhenUpdateIsAvailablePref] =
 -    useGlobalPref('notifyWhenUpdateIsAvailable', () => {
 +  const [notifyWhenUpdateIsAvailable] = useGlobalPref(
@@ -32,43 +23,45 @@ index 134ec19..b90b8e3 100644
 -    });
 +    },
 +  );
-   const dispatch = useDispatch();
+   const [showNewsFeed, setShowNewsFeedPref] = useGlobalPref('showNewsFeed');
+   const isNewsFeedEnabled = Boolean(showNewsFeed);
  
-   return (
-     <Setting>
-       <Text>
+@@ -63,7 +64,7 @@ function About() {
+       title={t('About')}
+       description={
          <Trans>
--          <strong>Actual</strong> is a super fast privacy-focused app for
-+          <strong>Trackie</strong> is a super fast privacy-focused app for
-           managing your finances.
+-          <span>Actual</span> is a super fast privacy-focused app for managing
++          <span>Trackie</span> is a super fast privacy-focused app for managing
+           your finances.
          </Trans>
-       </Text>
-@@ -107,20 +108,6 @@ function About() {
-           </Link>
-         </Text>
-       </View>
--      <View>
--        <Text style={{ display: 'flex' }}>
+       }
+@@ -115,21 +116,6 @@ function About() {
+           </View>
+         }
+       />
+-      <SettingsRow
+-        htmlFor="settings-notifyWhenUpdateIsAvailable"
+-        title={t('Update notifications')}
+-        description={t('Display a notification when updates are available.')}
+-        control={
 -          <Checkbox
 -            id="settings-notifyWhenUpdateIsAvailable"
 -            checked={notifyWhenUpdateIsAvailable}
 -            onChange={e =>
 -              setNotifyWhenUpdateIsAvailablePref(e.currentTarget.checked)
 -            }
+-            style={{ marginRight: 0 }}
 -          />
--          <label htmlFor="settings-notifyWhenUpdateIsAvailable">
--            <Trans>Display a notification when updates are available</Trans>
--          </label>
--        </Text>
--      </View>
-     </Setting>
-   );
- }
-@@ -239,7 +226,6 @@ export function Settings() {
-         <FormatSettings />
-         {isCurrencyExperimentalEnabled && <CurrencySettings />}
-         <LanguageSettings />
--        <AuthSettings />
-         <EncryptionSettings />
-         <BudgetTypeSettings />
-         {isElectron() && <Backups />}
+-        }
+-      />
+       <SettingsRow
+         htmlFor="settings-showNewsFeed"
+         title={t('In-app notifications')}
+@@ -285,7 +271,6 @@ export function GeneralSettings() {
+       </SettingsGroup>
+       {serverURL && (
+         <SettingsGroup title={t('Security')}>
+-          <AuthSettings />
+           <EncryptionSettings />
+         </SettingsGroup>
+       )}
