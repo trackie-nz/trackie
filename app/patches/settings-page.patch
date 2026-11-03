@@ -1,7 +1,16 @@
 diff --git a/packages/desktop-client/src/components/settings/index.tsx b/packages/desktop-client/src/components/settings/index.tsx
-index c12db86..52f0812 100644
+index c12db86..d3c26c6 100644
 --- a/packages/desktop-client/src/components/settings/index.tsx
 +++ b/packages/desktop-client/src/components/settings/index.tsx
+@@ -17,7 +17,7 @@ import { isElectron } from '@actual-app/core/shared/environment';
+ import { getLatestAppVersion } from '#app/appSlice';
+ import { closeBudget } from '#budgetfiles/budgetfilesSlice';
+ import { Link } from '#components/common/Link';
+-import { Checkbox, FormField, FormLabel } from '#components/forms';
++import { FormField, FormLabel } from '#components/forms';
+ import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+ import { MobilePageHeader, Page } from '#components/Page';
+ import { useServerURL, useServerVersion } from '#components/ServerContext';
 @@ -27,7 +27,6 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
  import { loadPrefs, saveSyncedPrefs } from '#prefs/prefsSlice';
  import { useDispatch, useSelector } from '#redux';
@@ -10,7 +19,7 @@ index c12db86..52f0812 100644
  import { Backups } from './Backups';
  import { BudgetTypeSettings } from './BudgetTypeSettings';
  import { CurrencySettings } from './Currency';
-@@ -51,10 +50,12 @@ function About() {
+@@ -51,11 +50,13 @@ function About() {
    const version = useServerVersion();
    const versionInfo = useSelector(state => state.app.versionInfo);
    const dispatch = useDispatch();
@@ -21,11 +30,13 @@ index c12db86..52f0812 100644
 +    () => {
        void dispatch(getLatestAppVersion());
 -    });
+-  const [showNewsFeed, setShowNewsFeedPref] = useGlobalPref('showNewsFeed');
 +    },
 +  );
-   const [showNewsFeed, setShowNewsFeedPref] = useGlobalPref('showNewsFeed');
++  const [showNewsFeed] = useGlobalPref('showNewsFeed');
    const isNewsFeedEnabled = Boolean(showNewsFeed);
  
+   return (
 @@ -63,7 +64,7 @@ function About() {
        title={t('About')}
        description={
@@ -35,7 +46,7 @@ index c12db86..52f0812 100644
            your finances.
          </Trans>
        }
-@@ -115,21 +116,6 @@ function About() {
+@@ -115,34 +116,6 @@ function About() {
            </View>
          }
        />
@@ -54,10 +65,23 @@ index c12db86..52f0812 100644
 -          />
 -        }
 -      />
-       <SettingsRow
-         htmlFor="settings-showNewsFeed"
-         title={t('In-app notifications')}
-@@ -285,7 +271,6 @@ export function GeneralSettings() {
+-      <SettingsRow
+-        htmlFor="settings-showNewsFeed"
+-        title={t('In-app notifications')}
+-        description={t('Show release notes and announcements in the app.')}
+-        control={
+-          <Checkbox
+-            id="settings-showNewsFeed"
+-            checked={showNewsFeed}
+-            onChange={e => setShowNewsFeedPref(e.currentTarget.checked)}
+-            style={{ marginRight: 0 }}
+-          />
+-        }
+-      />
+     </SettingsGroup>
+   );
+ }
+@@ -285,7 +258,6 @@ export function GeneralSettings() {
        </SettingsGroup>
        {serverURL && (
          <SettingsGroup title={t('Security')}>
