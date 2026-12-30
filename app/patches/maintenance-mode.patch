@@ -14,7 +14,7 @@ index e1919f1..787fa53 100644
          } else if (!cloudFileId) {
            setSyncState('local');
 diff --git a/packages/desktop-client/src/sync-events.ts b/packages/desktop-client/src/sync-events.ts
-index fc8f0bc..c4e2c4b 100644
+index 445aa9f..2473cf9 100644
 --- a/packages/desktop-client/src/sync-events.ts
 +++ b/packages/desktop-client/src/sync-events.ts
 @@ -12,7 +12,10 @@ import {
@@ -29,9 +29,9 @@ index fc8f0bc..c4e2c4b 100644
  import type { Notification } from './notifications/notificationsSlice';
  import { payeeQueries } from './payees';
  import { loadPrefs } from './prefs/prefsSlice';
-@@ -20,6 +23,12 @@ import type { AppStore } from './redux/store';
- import { dashboardQueries, reportQueries } from './reports';
- import { signOut } from './users/usersSlice';
+@@ -30,6 +33,12 @@ const BUDGET_BOUNDS_TABLES = [
+   'preferences',
+ ];
  
 +/**
 + * Sticky id for the maintenance notice, so the sync-success handler can clear
@@ -42,7 +42,7 @@ index fc8f0bc..c4e2c4b 100644
  // Notifications for sync events that can fire during budget load
  const syncNotifications: Partial<
    Record<ServerEvents['sync-event']['type'], () => Notification>
-@@ -66,6 +75,14 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
+@@ -89,6 +98,14 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
    });
  
    let attemptedSyncRepair = false;
@@ -57,7 +57,7 @@ index fc8f0bc..c4e2c4b 100644
  
    const unlistenSuccess = listen('sync-event', event => {
      const prefs = store.getState().prefs.local;
-@@ -88,6 +105,16 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
+@@ -111,6 +128,16 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
      }
  
      if (event.type === 'success' || event.type === 'applied') {
@@ -74,7 +74,7 @@ index fc8f0bc..c4e2c4b 100644
        if (attemptedSyncRepair) {
          attemptedSyncRepair = false;
  
-@@ -414,6 +441,30 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
+@@ -446,6 +473,30 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
              ),
            };
            break;

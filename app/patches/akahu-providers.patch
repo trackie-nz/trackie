@@ -1,8 +1,8 @@
 diff --git a/packages/desktop-client/src/components/banksync/useBuiltInBankSyncProviders.ts b/packages/desktop-client/src/components/banksync/useBuiltInBankSyncProviders.ts
-index ee038f25..c7d341be 100644
+index ad1bfd4..a074fd7 100644
 --- a/packages/desktop-client/src/components/banksync/useBuiltInBankSyncProviders.ts
 +++ b/packages/desktop-client/src/components/banksync/useBuiltInBankSyncProviders.ts
-@@ -354,19 +354,11 @@ export function useBuiltInBankSyncProviders({
+@@ -372,19 +372,11 @@ export function useBuiltInBankSyncProviders({
  
    const onAkahuReset = useCallback(async () => {
      try {
@@ -26,31 +26,31 @@ index ee038f25..c7d341be 100644
        );
        setIsAkahuSetupComplete(false);
      } catch (error) {
-@@ -686,7 +678,9 @@ export function useBuiltInBankSyncProviders({
+@@ -719,7 +711,9 @@ export function useBuiltInBankSyncProviders({
+         };
        });
  
-     if (akahuEnabled) {
--      baseProviders.push({
-+      /* NZ-first: Akahu is the primary provider for our users, so surface its
-+         tile before the admin-gated international ones. */
-+      baseProviders.unshift({
-         id: 'akahu',
-         displayName: 'Akahu',
-         description: t(
-@@ -695,7 +689,9 @@ export function useBuiltInBankSyncProviders({
-         isConfigured: configuredProviders.akahu,
-         credentialSource: 'global',
-         supportsPerBudgetFile: false,
--        canConfigure: canConfigureProviders,
-+        /* Each user manages their own personal Akahu token, so any signed-in
-+           user can configure this card (other providers stay admin-gated). */
-+        canConfigure: true,
-         isLoading: loadingAkahuAccounts,
-         onConfigure: onAkahuInit,
-         onLink: onConnectAkahu,
-@@ -721,7 +717,13 @@ export function useBuiltInBankSyncProviders({
-       });
-     }
+-    baseProviders.push({
++    /* NZ-first: Akahu is the primary provider for our users, so surface its
++       tile before the admin-gated international ones. */
++    baseProviders.unshift({
+       id: 'akahu',
+       displayName: 'Akahu',
+       description: t(
+@@ -728,7 +722,9 @@ export function useBuiltInBankSyncProviders({
+       isConfigured: configuredProviders.akahu,
+       credentialSource: 'global',
+       supportsPerBudgetFile: false,
+-      canConfigure: canConfigureProviders,
++      /* Each user manages their own personal Akahu token, so any signed-in
++         user can configure this card (other providers stay admin-gated). */
++      canConfigure: true,
+       isLoading: loadingAkahuAccounts,
+       onConfigure: onAkahuInit,
+       onLink: onConnectAkahu,
+@@ -751,7 +747,13 @@ export function useBuiltInBankSyncProviders({
+       onReset: onEnableBankingReset,
+     });
  
 -    return baseProviders;
 +    /* Hide providers the signed-in user can neither configure nor link: for a
@@ -63,7 +63,7 @@ index ee038f25..c7d341be 100644
    }, [
      canConfigureProviders,
      isAdmin,
-@@ -756,12 +758,21 @@ export function useBuiltInBankSyncProviders({
+@@ -785,12 +787,21 @@ export function useBuiltInBankSyncProviders({
      t,
    ]);
  

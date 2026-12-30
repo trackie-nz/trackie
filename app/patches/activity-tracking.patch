@@ -1,8 +1,8 @@
 diff --git a/packages/sync-server/src/util/middlewares.ts b/packages/sync-server/src/util/middlewares.ts
-index 347a0f4..5b5e48a 100644
+index 3d18444..a423e65 100644
 --- a/packages/sync-server/src/util/middlewares.ts
 +++ b/packages/sync-server/src/util/middlewares.ts
-@@ -3,6 +3,7 @@ import * as expressWinston from 'express-winston';
+@@ -4,6 +4,7 @@ import * as expressWinston from 'express-winston';
  import * as winston from 'winston';
  
  import { validateSession } from './validate-user';
@@ -10,7 +10,7 @@ index 347a0f4..5b5e48a 100644
  
  async function errorMiddleware(
    err: Error,
-@@ -41,6 +42,7 @@ const validateSessionMiddleware = async (
+@@ -47,6 +48,7 @@ const validateSessionMiddleware = async (
    }
  
    res.locals = session;
@@ -18,3 +18,28 @@ index 347a0f4..5b5e48a 100644
    next();
  };
  
+diff --git a/packages/sync-server/src/util/validate-budget-session.ts b/packages/sync-server/src/util/validate-budget-session.ts
+index dbcebe1..cf89746 100644
+--- a/packages/sync-server/src/util/validate-budget-session.ts
++++ b/packages/sync-server/src/util/validate-budget-session.ts
+@@ -6,10 +6,20 @@ import { getAccountDb } from '#account-db';
+ import { canAccessActiveFile } from '#services/user-service';
+ 
+ import { validateSession } from './validate-user';
++import { recordActivity } from './trackie-activity';
+ 
+ // Only call this on endpoints that explicitly support budget-scoped keys.
+ // All other endpoints must continue to require an ordinary session.
+ export function validateBudgetSession(req: Request, res: Response) {
++  const session = resolveBudgetSession(req, res);
++  /* TRACKIE: sync, bank sync and /account/validate resolve their session here
++     and never reach validateSessionMiddleware, so the active-user signal needs
++     this second hook. Covers ordinary sessions and API keys alike. */
++  if (session) void recordActivity(session.user_id);
++  return session;
++}
++
++function resolveBudgetSession(req: Request, res: Response) {
+   const token = req.body?.token || req.headers['x-actual-token'];
+   if (typeof token !== 'string' || !token.startsWith('actual_')) {
+     return validateSession(req, res);

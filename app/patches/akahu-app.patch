@@ -1,8 +1,8 @@
 diff --git a/packages/sync-server/src/app-akahu/app-akahu.ts b/packages/sync-server/src/app-akahu/app-akahu.ts
-index 60cb5b0e..3064d3c4 100644
+index c5e1b54..e1ca75f 100644
 --- a/packages/sync-server/src/app-akahu/app-akahu.ts
 +++ b/packages/sync-server/src/app-akahu/app-akahu.ts
-@@ -11,7 +11,7 @@ import type { EnrichedPendingTransaction } from 'akahu/dist/models/transactions'
+@@ -9,7 +9,7 @@ import type {
  import express from 'express';
  
  import { handleError } from '#app-gocardless/util/handle-error';
@@ -11,14 +11,14 @@ index 60cb5b0e..3064d3c4 100644
  import {
    requestLoggerMiddleware,
    validateSessionMiddleware,
-@@ -48,11 +48,15 @@ app.use(express.json());
- app.use(requestLoggerMiddleware);
+@@ -59,11 +59,15 @@ bankSync.use(validateGlobalBankSyncSession);
+ app.use(bankSync);
  app.use(validateSessionMiddleware);
  
 +// Trackie: per-user token set/clear routes (see trackie-akahu.ts).
 +registerTokenRoutes(app);
 +
- app.post(
+ bankSync.post(
    '/status',
    handleError(async (_req, res) => {
 -    const userToken = secretsService.get(SecretName.akahu_userToken);
@@ -29,7 +29,7 @@ index 60cb5b0e..3064d3c4 100644
  
      const configured = userToken != null && appToken != null;
  
-@@ -68,8 +72,9 @@ app.post(
+@@ -79,8 +83,9 @@ bankSync.post(
  app.post(
    '/accounts',
    handleError(async (_req, res) => {
@@ -41,7 +41,7 @@ index 60cb5b0e..3064d3c4 100644
  
      if (!userToken || !appToken) {
        res.send({
-@@ -119,8 +124,9 @@ app.post(
+@@ -130,8 +135,9 @@ bankSync.post(
        });
      }
  
@@ -53,7 +53,7 @@ index 60cb5b0e..3064d3c4 100644
  
      if (!userToken || !appToken) {
        res.send({
-@@ -344,6 +350,28 @@ function getOtherAccount(trans: AnyTransaction): string | undefined {
+@@ -395,6 +401,28 @@ function getOtherAccount(trans: AnyTransaction): string | undefined {
    return undefined;
  }
  
@@ -80,9 +80,9 @@ index 60cb5b0e..3064d3c4 100644
 +}
 +
  function processPendingTransaction(
-   trans: PendingTransaction | EnrichedPendingTransaction,
+   trans: PendingTransaction,
    account: Account,
-@@ -358,7 +386,7 @@ function processPendingTransaction(
+@@ -409,7 +437,7 @@ function processPendingTransaction(
      merchant: {
        name: getOtherAccount(trans) ?? '',
      },
@@ -91,7 +91,7 @@ index 60cb5b0e..3064d3c4 100644
      sortOrder: transactionDate.getTime(),
      transactionAmount: {
        amount: Math.round(trans.amount * 100) / 100,
-@@ -392,7 +420,7 @@ function processTransaction(
+@@ -443,7 +471,7 @@ function processTransaction(
    };
  }
  

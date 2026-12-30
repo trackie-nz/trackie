@@ -1,5 +1,5 @@
 diff --git a/packages/desktop-client/src/components/settings/index.tsx b/packages/desktop-client/src/components/settings/index.tsx
-index c12db86..d3c26c6 100644
+index ef24ad1..658a4af 100644
 --- a/packages/desktop-client/src/components/settings/index.tsx
 +++ b/packages/desktop-client/src/components/settings/index.tsx
 @@ -17,7 +17,7 @@ import { isElectron } from '@actual-app/core/shared/environment';
@@ -11,15 +11,15 @@ index c12db86..d3c26c6 100644
  import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
  import { MobilePageHeader, Page } from '#components/Page';
  import { useServerURL, useServerVersion } from '#components/ServerContext';
-@@ -27,7 +27,6 @@ import { useMetadataPref } from '#hooks/useMetadataPref';
- import { loadPrefs, saveSyncedPrefs } from '#prefs/prefsSlice';
+@@ -29,7 +29,6 @@ import { loadPrefs, saveSyncedPrefs } from '#prefs/prefsSlice';
  import { useDispatch, useSelector } from '#redux';
  
+ import { ApiKeys } from './ApiKeys';
 -import { AuthSettings } from './AuthSettings';
  import { Backups } from './Backups';
  import { BudgetTypeSettings } from './BudgetTypeSettings';
  import { CurrencySettings } from './Currency';
-@@ -51,11 +50,13 @@ function About() {
+@@ -54,11 +53,13 @@ function About() {
    const version = useServerVersion();
    const versionInfo = useSelector(state => state.app.versionInfo);
    const dispatch = useDispatch();
@@ -37,7 +37,7 @@ index c12db86..d3c26c6 100644
    const isNewsFeedEnabled = Boolean(showNewsFeed);
  
    return (
-@@ -63,7 +64,7 @@ function About() {
+@@ -66,7 +67,7 @@ function About() {
        title={t('About')}
        description={
          <Trans>
@@ -46,7 +46,7 @@ index c12db86..d3c26c6 100644
            your finances.
          </Trans>
        }
-@@ -115,34 +116,6 @@ function About() {
+@@ -118,34 +119,6 @@ function About() {
            </View>
          }
        />
@@ -81,11 +81,11 @@ index c12db86..d3c26c6 100644
      </SettingsGroup>
    );
  }
-@@ -285,7 +258,6 @@ export function GeneralSettings() {
+@@ -294,7 +267,6 @@ export function GeneralSettings() {
        </SettingsGroup>
        {serverURL && (
          <SettingsGroup title={t('Security')}>
 -          <AuthSettings />
            <EncryptionSettings />
+           {fileId && <ApiKeys key={`${serverURL}:${fileId}`} fileId={fileId} />}
          </SettingsGroup>
-       )}

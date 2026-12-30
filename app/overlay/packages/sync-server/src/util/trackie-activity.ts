@@ -2,11 +2,12 @@
 import { getAccountDb } from '#account-db';
 
 /*
-  TRACKIE active-user metrics. Every authenticated request (sync, account,
-  akahu, admin) funnels through the shared validateSessionMiddleware, which is
-  the single injection point that calls recordActivity(user_id) after resolving
-  the session (patches/activity-tracking.patch). We record at most one row per
-  user per NZ day in trackie_activity so we can identify dormant accounts.
+  TRACKIE active-user metrics. Every authenticated request resolves its session
+  in one of two places: validateSessionMiddleware, or validateBudgetSession for
+  the routes that also accept API keys (sync, bank sync, /account/validate).
+  Both call recordActivity(user_id) (patches/activity-tracking.patch). We record
+  at most one row per user per NZ day in trackie_activity so we can identify
+  dormant accounts.
 */
 
 /*
