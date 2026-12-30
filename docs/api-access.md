@@ -7,24 +7,36 @@ an AI assistant read and analyse your budget. This page explains how to connect
 such a tool to your Trackie account, and what to know before you do.
 
 These tools normally sign in with a server URL and a password. Trackie has no
-passwords - you sign in with a one-time email code - so instead it gives you a
-personal **API token** that these tools accept in place of a password. No
-changes to the tool are needed.
+passwords - you sign in with a one-time email code - so instead you create an
+**API key** for your budget and give the tool that. API keys are a standard
+Actual Budget feature; Trackie adds nothing of its own here.
 
-## Get your token
+## Create a key
 
-1. Sign in at [app.trackie.nz](https://app.trackie.nz) as usual.
-2. Visit [app.trackie.nz/account/api-token](https://app.trackie.nz/account/api-token).
-3. Copy the ready-made settings shown there.
+1. Sign in at [app.trackie.nz](https://app.trackie.nz) and open your budget.
+2. Go to **Settings > General > Security > API keys** and select **Add key**.
+3. Give the key a name (for example the tool it is for) and select
+   **Create key**.
+4. Copy the key straight away. It is shown once and cannot be recovered - if
+   you lose it, revoke it and create another.
+
+Leave **Allow bank sync using shared connections** off unless the tool needs
+to trigger a bank sync itself. With it on, the tool can pull new transactions
+through your own Akahu connection.
 
 ## Configure your tool
 
-The page gives you the two settings every API tool needs:
+Pass the key as the tool's **session token**, not as a password:
 
 ```
 ACTUAL_SERVER_URL=https://app.trackie.nz
-ACTUAL_PASSWORD=<your token>
+ACTUAL_SESSION_TOKEN=<your API key>
 ```
+
+`ACTUAL_SESSION_TOKEN` is the setting actual-mcp and the official `actual` CLI
+use. A tool written directly against `@actual-app/api` passes the key as
+`sessionToken` to `api.init()`. A tool that only accepts a password cannot use
+an API key.
 
 Some tools also ask for:
 
@@ -35,37 +47,24 @@ Some tools also ask for:
   is `ACTUAL_BUDGET_ENCRYPTION_PASSWORD`). Trackie never has this password and
   cannot supply or recover it.
 
-## Keep your token safe
+## Keep your key safe
 
-- **Treat it exactly like a password.** It gives full access to your budget.
-  Never share it with anyone - including anyone claiming to be Trackie
-  support. Nobody legitimate will ever ask for it.
-- Only put it into tools you run yourself and trust. A tool holding your token
-  can read and change everything in your budget.
-- A token only ever reaches **your own** budget - it cannot see anyone else's.
-- Tokens **expire after 90 days**. When a tool stops authenticating, visit the
-  token page again and copy a fresh one.
-- If you think a token has leaked, contact support (Help menu in the app) and
-  it will be revoked.
+- **Treat it like a password.** Never share it with anyone - including anyone
+  claiming to be Trackie support. Nobody legitimate will ever ask for it.
+- Only put it into tools you run yourself and trust. A tool holding your key
+  can read and change everything in that budget.
+- A key is limited to the budget it was created for. It can download and sync
+  that budget, and nothing else: it cannot delete the budget, change your
+  account, create further keys, or set or remove your bank connection.
+- A key only ever reaches **your own** budget - it cannot see anyone else's.
+- Keys do not expire. Revoke one at any time from the same **API keys** list;
+  it stops working immediately.
+- The server stores only a hash of each key, never the key itself.
 
-## How it works
+## If you used the old token page
 
-For the curious - the mechanism is small and, like the rest of Trackie's
-changes, public and auditable:
-
-- Signing in to the app creates a login session on the server. The token page
-  simply shows you that session's token - it is served from the app's own
-  domain, so only your signed-in browser can read it.
-- When an API tool "logs in with a password", the server checks whether the
-  password is a valid, unexpired login token. If it is, it issues the tool a
-  fresh 90-day API session for your account and nothing else. Anything else
-  falls through to the normal sign-in flow unchanged.
-- Only a real sign-in session can create an API session. API sessions cannot
-  create further sessions, so a token can never renew itself forever - after
-  90 days it dies unless you, signed in, hand the tool a fresh one.
-
-The implementation is
-[`app-apiaccess.ts`](../app/overlay/packages/sync-server/src/app-apiaccess.ts),
-with the security rules in
-[`trackie-api-auth.ts`](../app/overlay/packages/sync-server/src/accounts/trackie-api-auth.ts)
-enforced by unit tests.
+Earlier versions of Trackie had a page at `/account/api-token` that showed a
+token to use as `ACTUAL_PASSWORD`. That page and its login shortcut have been
+removed now that Actual Budget has API keys built in. A tool configured that
+way stops signing in: create an API key as above and switch the tool to
+`ACTUAL_SESSION_TOKEN`.

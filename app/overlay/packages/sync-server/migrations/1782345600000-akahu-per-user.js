@@ -7,10 +7,9 @@ import { getAccountDb } from '../src/account-db';
   replaces upstream's single global secretsService tokens, so every user has
   their own private, read-only bank connection.
 
-  The FK declares ON DELETE CASCADE to document intent, but the sync-server opens
-  SQLite without `PRAGMA foreign_keys = ON`, so the cascade does NOT fire at
-  runtime. Deletion is therefore handled explicitly in user-service deleteUser
-  (patches/akahu-user-delete.patch) - keep the two in step.
+  Removing a user removes their row with no overlay code: the FK declares
+  ON DELETE CASCADE, and better-sqlite3 enforces foreign keys by default, so
+  upstream's own deleteUser cascades here when it deletes the users row.
 */
 
 export const up = async function () {

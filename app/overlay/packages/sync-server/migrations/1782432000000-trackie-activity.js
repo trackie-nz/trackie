@@ -5,10 +5,9 @@ import { getAccountDb } from '../src/account-db';
   recordActivity helper (src/util/trackie-activity.ts) from the shared session
   middleware.
 
-  The FK declares ON DELETE CASCADE to document intent, but the sync-server opens
-  SQLite without `PRAGMA foreign_keys = ON`, so the cascade does NOT fire at
-  runtime - a user-delete / reap path clears these rows explicitly, mirroring
-  akahu_connections.
+  Removing a user removes their rows with no overlay code: the FK declares
+  ON DELETE CASCADE, and better-sqlite3 enforces foreign keys by default, so
+  upstream's own deleteUser cascades here when it deletes the users row.
 */
 
 export const up = async function () {

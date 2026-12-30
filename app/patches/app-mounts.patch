@@ -1,23 +1,18 @@
 diff --git a/packages/sync-server/src/app.ts b/packages/sync-server/src/app.ts
-index 487e77d..a909364 100644
+index 487e77d..7c719d2 100644
 --- a/packages/sync-server/src/app.ts
 +++ b/packages/sync-server/src/app.ts
-@@ -16,6 +16,10 @@ import * as corsApp from './app-cors-proxy';
+@@ -16,6 +16,9 @@ import * as corsApp from './app-cors-proxy';
  import * as enableBankingApp from './app-enablebanking/app-enablebanking';
  import * as goCardlessApp from './app-gocardless/app-gocardless';
  import * as openidApp from './app-openid';
-+import * as apiAccessApp from './app-apiaccess.js';
 +import * as getStartedApp from './app-getstarted.js';
 +import * as trackieConfigApp from './app-trackieconfig.js';
 +import { trackieAdminGuard } from './util/trackie-admin-guard.js';
  import * as pluggai from './app-pluggyai/app-pluggyai';
  import * as secretApp from './app-secrets';
  import * as simpleFinApp from './app-simplefin/app-simplefin';
-@@ -63,9 +67,12 @@ app.use(
- );
- 
- app.use('/sync', syncApp.handlers);
-+app.use('/account', apiAccessApp.handlers);
+@@ -66,6 +69,8 @@ app.use('/sync', syncApp.handlers);
  app.use('/account', accountApp.handlers);
  app.use('/api-keys', apiKeysApp.handlers);
  app.use('/gocardless', goCardlessApp.handlers);
@@ -26,7 +21,7 @@ index 487e77d..a909364 100644
  app.use('/simplefin', simpleFinApp.handlers);
  app.use('/pluggyai', pluggai.handlers);
  app.use('/akahu', akahuApp.handlers);
-@@ -76,6 +83,7 @@ if (config.get('corsProxy.enabled')) {
+@@ -76,6 +81,7 @@ if (config.get('corsProxy.enabled')) {
    app.use('/cors-proxy', corsApp.handlers);
  }
  
@@ -34,7 +29,7 @@ index 487e77d..a909364 100644
  app.use('/admin', adminApp.handlers);
  app.use('/openid', openidApp.handlers);
  
-@@ -178,7 +186,26 @@ if (isDev) {
+@@ -178,7 +184,26 @@ if (isDev) {
  } else {
    console.log('Running in production mode - Serving static React app');
  
